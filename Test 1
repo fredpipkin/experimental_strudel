@@ -1,0 +1,461 @@
+//o───o───o
+//│ ╲ │ ╱ │
+//o───o───o
+//│ ╱ │ ╲ │
+//o───o───o
+
+stack(
+
+  s("rim ~ ~ ~")
+    .bank("RolandTR707")
+    .slow(4)
+    .gain(0.35)
+    .lpf(1200)
+    .room(0.2)
+    .iter(4),
+
+  
+  s("lead ~ ~ ~")
+    .bank("synth")
+    .n("<0 3 7 10>")
+    .slow(4)
+    .gain(0.3)
+    .hpf(300)
+    .lpf(1800)
+    .attack(0.02)
+    .release(0.4)
+    .legato(1.1)
+    .iter(4)
+    .room(0.25),
+
+  s("bd*<3 4 5>, rim")
+    .bank("RolandTR707")
+    .slow(2)
+    .gain(0.9)
+    .room(0.12)
+    .when(
+      "<0@6 1>",
+      x => x.echoWith(
+        2,
+        0.0625,
+        (y,i) => y.speed(1 + i * 0.15)
+      )
+    ),
+
+  s("[oh*<1 2@3> [~ hh*3]]*2")
+    .bank("RolandTR808")
+    .gain(0.65)
+    .end(saw.range(0.001, 0.06).slow(10))
+    .iter("<3 5 7>")
+    .reset("<x@6 x(6,9)>")
+    .almostNever(x => x.crush(3)),
+
+  s("[lead*2 ~]*2")
+    .bank("synth")
+    .n("<0 7 10 12>")
+    .slow(2)
+    .gain(0.55)
+    .hpf(250)
+    .lpf(2400)
+    .lpq(8)
+    .distort(0.25)
+    .attack(0.005)
+    .release(0.2)
+    .iter("<3 4 6>")
+    .reset("<x@5 x(5,8)>")
+)
+
+.when(
+  "{0 1 0 0}%4",
+  x => x.lpf("<400 800>").lpq(8)
+)
+
+.late(
+  saw.range(0, "<2 3@7>/16").slow(6)
+)
+
+// INTRO → MAIN FEEL
+.fast("<1.1 1.9>")
+.color("[indigo | cyan | pink]*8")
+.punchcard({ fold: 1 })
+
+
+//o───o───o
+//│ ╲ │ ╱ │
+//o───o───o
+//│ ╱ │ ╲ │
+//o───o───o
+
+
+
+
+setcps(0.45)
+
+stack(
+
+
+  s("bd ~ ~ bd ~ ~ ~ ~")
+    .gain(0.9)
+    .lpf(140)
+    .lpq(8)
+    .room(0.25)
+    .late(0.02),
+
+
+  s("~ rim ~ ~ ~ rim ~ ~")
+    .gain(0.35)
+    .lpf(1800)
+    .room(0.6)
+    .late(0.06)
+    .sometimes(x =>
+      x.echoWith(2, 0.25, y => y.gain(0.4))
+    ),
+
+
+  s("[~ hh ~ ~]*2")
+    .gain(0.2)
+    .hpf(6000)
+    .room(0.5)
+    .late("<0.03 0.06>")
+    .degradeBy(0.3),
+
+.jux(rev)
+.color("#8899aa80")
+.spiral({
+  colorizeInactive: 1,
+  cap: 'round',
+  fade: 0.2,
+  thickness: 90,
+  size: 140,
+  steady: 0.8
+})
+
+
+
+
+
+//o───o───o
+//│ ╲ │ ╱ │
+//o───o───o
+//│ ╱ │ ╲ │
+//o───o───o
+
+
+
+
+
+await samples('bubo:Waveforms')
+await samples('github:yaxu/spicule/master')
+
+let scales = "<G1:minor>/32"
+
+stack(
+
+
+  n("<0 -2 -3 -2>/2")
+    .scale(scales)
+    .add(note(-12))
+    .room(0.6)
+    .s("<wt_stereo>")
+    .ply("<4 6>")
+    .lpf(600)
+    .lpa(0.2)
+    .lpenv(-3)
+    .distort(0.45)
+    .shape(0.4)
+    .ftype("24db"),
+
+
+  n("<5 6 7>(3,8)/2")
+    .add("<0 1 2 1 0 -1>/8")
+    .add(n(14))
+    .off(1/8, add(n(1)))
+    .scale(scales)
+    .sometimes(add(note(-12)))
+    .s("sine")
+    .fm(3)
+    .distort(0.5)
+    .shape(0.45)
+    .room(0.9)
+    .delay(0.6)
+    .jux(late(0.75))
+    .lpf(perlin.range(400, 1400))
+    .lpa(0.25)
+    .lpenv(-4)
+    .ftype("24db")
+    .release(sine.range(0.15, 0.6).slow(32))
+    .gain(sine.range(0.45, 0.15).slow(12))
+    .color("#0000ff20")
+
+)
+.add(note(perlin.range(-0.5, 0.15)))   
+.vib("1:.15")                          
+.size(7)
+.punchcard({ smear: 1 })
+
+
+
+
+
+//o───o───o
+//│ ╲ │ ╱ │
+//o───o───o
+//│ ╱ │ ╲ │
+//o───o───o
+
+
+
+
+
+
+
+setcps(0.45)
+
+let midSynth =
+  note("C3 C4 Eb4 Eb3".slow(2))
+    .s("<z_sine z_sawtooth z_noise>")
+    .attack(0.01)
+    .release(0.25)
+    .curve(1)
+    .slide("[0 2 4 2]")
+    .deltaSlide("-0.2")
+    .pitchJump("<0 1>")
+    .pitchJumpTime(0)
+    .decay(0.3)
+    .sustain(0)
+    .cutoff("<800 1200 1800 900>")
+    .lpf(1200)
+    .room(0.7)
+    .gain(0.65)
+    .fast("<1 2>")
+    .off(1/2, x =>
+      x
+        .gain(0.3)
+        .lpf(600)
+        .late(0.05)
+    )
+
+
+let sub =
+  note("C1 ~ C1 ~")
+    .s("z_sine")
+    .attack(0.02)
+    .release(0.4)
+    .lpf(120)
+    .gain(0.9)
+    .room(0.3)
+
+
+let drums =
+  stack(
+
+    s("bd ~ ~ bd")
+      .gain(0.85)
+      .lpf(140)
+      .room(0.25)
+      .legato(1.1),
+
+    s("~ rim ~ rim")
+      .gain(0.45)
+      .lpf(1600)
+      .room(0.7)
+      .late(0.06)
+      .off(1/2, x =>
+        x
+          .gain(0.25)
+          .lpf(800)
+      ),
+
+    s("[~ hh] ~ [~ hh]")
+      .gain(0.18)
+      .hpf(4500)
+      .room(0.8)
+      .legato(1.4)
+      .slow(2),
+
+    s("perc(3,8)")
+      .n("<0 -3 -5>")
+      .gain(0.3)
+      .lpf(600)
+      .room(0.6)
+      .sometimesBy(0.25, late(0.04))
+  )
+
+stack(
+  midSynth,
+  sub,
+  drums
+)
+.jux(rev)
+.color("[#1a1a1a #222233 #111111]*4")
+.size(6)
+.punchcard({ smear: 1 })
+
+
+
+
+//o───o───o
+//│ ╲ │ ╱ │
+//o───o───o
+//│ ╱ │ ╲ │
+//o───o───o
+
+
+
+
+
+setcps(0.42)
+
+stack(
+  s("bd*4, ~ [~ rim*<1@3 2>]*2, ~ hh*<2 4>")
+    .bank('RolandTR909')
+    .gain(sine.range(0.7,0.95).slow(64)) // evolves
+    .slow(2)
+    .lpf(sine.range(1200,3000).slow(48))
+    .lpq(6)
+    .jux(rev)
+    .off(1/8, x =>
+      x
+        .speed(sine.range(4,8).slow(32))
+        .lpf(sine.range(300,1200).slow(16))
+        .gain(0.4)
+        .late(0.03)
+    )
+    .off(1/4, x =>
+      x
+        .speed(sine.range(8,14).slow(48))
+        .lpf(sine.range(600,1200).slow(32))
+        .gain(0.35)
+        .late(0.06)
+    )
+    .room(sine.range(0.3,0.6).slow(64)),
+
+
+  stack(
+    note("[<bb1 c2>/8](2,8)*<1@3 4>")
+      .s("sawtooth")
+      .add(note("0 -12 0 .02"))
+      .attack(0.02)
+      .release(0.35)
+      .lpf(sine.range(500,1000).slow(64))
+      .lpq(sine.range(8,16).slow(128))
+      .gain(sine.range(0.6,0.75).slow(64))
+      .late(0.25)
+      .off(1/2, x =>
+        x
+          .gain(0.35)
+          .lpf(sine.range(300,700).slow(32))
+          .late(0.05)
+      ),
+
+    
+    "<Bb7 Cm7>/8(8,8)"
+      .voicings('lefthand')
+      .note()
+      .arp("[0 3 2 1]*2")
+      .s("gm_epiano1")
+      .decay(0.12)
+      .sustain(0)
+      .delay(sine.range(0.4,0.7).slow(128))
+      .delaytime(0.125)
+      .delayfeedback(sine.range(0.5,0.8).slow(64))
+      .off(1/8, add(note(-12)))
+      .lpf(sine.range(600,2200).slow(64))
+      .lpq(12)
+      .room(sine.range(0.7,0.95).slow(64))
+      .gain(sine.range(0.4,0.55).slow(32))
+
+  )
+    .add(note("<0@7 [-1 [-3 0 5 10]]>/2"))
+    .add(note(perlin.range(0,.35)))
+)
+
+.slow(1.2)
+.color("[#080808 #111122 #000000]*4")
+.size(7)
+
+
+
+//o───o───o
+//│ ╲ │ ╱ │
+//o───o───o
+//│ ╱ │ ╲ │
+//o───o───o
+
+
+
+
+
+setcps(0.42)
+
+stack(
+  note("[C G], <D Fb B C A>*[0.5,2]")
+    .sound("sawtooth")
+    .cpm(30)
+    .gain(0.35)  
+    .lpf("<100 200 300 400 500 600 700 800 900 1000 1100 1200 1300 1400 1300 1200 1100 1000 900 800 700 600 500 400 300 200>/4")
+    .room(0.7)
+    .pan("<0 1>/2")
+    .delay(0.8)
+    .roomsize("10")
+    .slow(".1275")
+    .distort(sine.range(0,0.35).slow(64)) // slower rise
+    .shape(0.35)
+    .off(1/4, x => x.gain(0.25).lpf(350).late(0.05)),
+
+  
+  note("<0@7 [-1 [-3 0 5 10]]>/2")
+    .s("gm_epiano1")
+    .gain(sine.range(0.15,0.35).slow(64))  // modulates with arp
+    .lpf(sine.range(500,900).slow(64))
+    .decay(0.12)
+    .sustain(0)
+    .room(0.8)
+    .off(1/4, add(note(-12))),
+
+  stack(
+    // Kick
+    s("bd*2, ~ ~ bd")
+      .bank('RolandTR909')
+      .gain(0.5)  
+      .lpf(120)
+      .room(0.25)
+      .legato(1.2)
+      .off(1/4, x => x.gain(0.35).lpf(100).late(0.02)),
+  
+    s("~ rim ~ rim")
+      .gain(0.35)  
+      .lpf(1800)
+      .room(0.6)
+      .late(0.05)
+      .off(1/4, x => x.gain(0.2).lpf(900)),
+
+    s("[~ hh] ~ [~ hh]")
+      .gain(0.12)  
+      .hpf(5000)
+      .room(0.5)
+      .legato(1.5)
+      .slow(2),
+
+    s("perc(3,8)")
+      .n("<0 -3 -5>")
+      .gain(0.2)  
+      .lpf(600)
+      .room(0.5)
+      .sometimesBy(0.25, late(0.03))
+  ),
+  note("C1 ~ C1 ~")
+    .s("z_sine")
+    .attack(0.02)
+    .release(0.4)
+    .lpf(120)
+    .gain(0.5)  
+    .room(0.3)
+)
+.jux(rev)
+.color("[#110000 #220011 #330022 #110011]*4")
+.size(7)
+.punchcard({ smear: 5 })
+.tscope() 
+
+.punchcard({ smear: 1 })
